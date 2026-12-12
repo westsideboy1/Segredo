@@ -1,0 +1,15 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: segredo
+      MYSQL_USER: segredo
+      MYSQL_PASSWORD: segredo
+      MYSQL_ROOT_PASSWORD: segredo-root
+    ports:
+      - "3306:3306"
+    volumes:
+      - dados-mysql:/var/lib/mysql
+
+volumes:
+  dados-mysql:
