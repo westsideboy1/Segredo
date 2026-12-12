@@ -33,4 +33,14 @@ public class TratadorDeErros {
     public ProblemDetail credenciaisInvalidas(CredenciaisInvalidasException erro) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, erro.getMessage());
     }
+
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ProblemDetail naoEncontrado(RecursoNaoEncontradoException erro) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, erro.getMessage());
+    }
+
+    @ExceptionHandler(CofreBloqueadoException.class)
+    public ProblemDetail cofreBloqueado(CofreBloqueadoException erro) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.LOCKED, erro.getMessage());
+    }
 }

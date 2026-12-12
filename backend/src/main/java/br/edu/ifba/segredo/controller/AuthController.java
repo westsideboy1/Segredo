@@ -4,6 +4,7 @@ import br.edu.ifba.segredo.dto.CadastroRequest;
 import br.edu.ifba.segredo.dto.LoginRequest;
 import br.edu.ifba.segredo.dto.UsuarioResponse;
 import br.edu.ifba.segredo.entity.Usuario;
+import br.edu.ifba.segredo.service.CofreService;
 import br.edu.ifba.segredo.service.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -28,10 +29,13 @@ import java.util.List;
 public class AuthController {
 
     private final UsuarioService usuarioService;
+    private final CofreService cofreService;
     private final SecurityContextRepository repositorioDoContexto;
 
-    public AuthController(UsuarioService usuarioService, SecurityContextRepository repositorioDoContexto) {
+    public AuthController(UsuarioService usuarioService, CofreService cofreService,
+                          SecurityContextRepository repositorioDoContexto) {
         this.usuarioService = usuarioService;
+        this.cofreService = cofreService;
         this.repositorioDoContexto = repositorioDoContexto;
     }
 
@@ -46,6 +50,7 @@ public class AuthController {
                                  HttpServletRequest requisicao, HttpServletResponse resposta) {
         Usuario usuario = usuarioService.autenticar(dados);
         abrirSessao(usuario, requisicao, resposta);
+        cofreService.desbloquear(usuario, dados.senha());
         return UsuarioResponse.de(usuario);
     }
 
