@@ -3,6 +3,8 @@ package br.edu.ifba.segredo.entity;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
+import java.util.Map;
+
 @Entity
 @DiscriminatorValue("CODIGOS")
 public class CodigosRecuperacao extends ItemCofre {
@@ -32,6 +34,16 @@ public class CodigosRecuperacao extends ItemCofre {
     @Override
     public String resumo() {
         return quantidadeCodigos + " códigos de " + servico;
+    }
+
+    @Override
+    public TipoItem getTipo() {
+        return TipoItem.CODIGOS;
+    }
+
+    @Override
+    public Map<String, Object> detalhes() {
+        return Map.of("servico", servico, "quantidadeCodigos", quantidadeCodigos);
     }
 
     public void alterarCodigos(String novoServico, int novaQuantidade) {

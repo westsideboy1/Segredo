@@ -15,6 +15,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -60,6 +61,10 @@ public abstract class ItemCofre {
     protected abstract void validarCamposEspecificos();
 
     public abstract String resumo();
+
+    public abstract TipoItem getTipo();
+
+    public abstract Map<String, Object> detalhes();
 
     protected static void exigirPreenchido(String valor, String campo) {
         if (valor == null || valor.isBlank()) {
