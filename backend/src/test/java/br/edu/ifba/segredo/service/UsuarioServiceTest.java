@@ -28,7 +28,7 @@ class UsuarioServiceTest {
 
     @BeforeEach
     void preparar() {
-        usuarioService = new UsuarioService(usuarioRepository, codificador);
+        usuarioService = new UsuarioService(usuarioRepository, codificador, new CriptografiaService());
         when(usuarioRepository.save(any(Usuario.class))).thenAnswer(chamada -> chamada.getArgument(0));
     }
 

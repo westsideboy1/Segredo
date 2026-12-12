@@ -9,20 +9,18 @@ import br.edu.ifba.segredo.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.security.SecureRandom;
-
 @Service
 public class UsuarioService {
 
-    private static final int TAMANHO_SALT = 16;
-
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder codificadorDeSenha;
-    private final SecureRandom aleatorio = new SecureRandom();
+    private final CriptografiaService criptografia;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder codificadorDeSenha) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder codificadorDeSenha,
+                          CriptografiaService criptografia) {
         this.usuarioRepository = usuarioRepository;
         this.codificadorDeSenha = codificadorDeSenha;
+        this.criptografia = criptografia;
     }
 
     public Usuario cadastrar(CadastroRequest dados) {
@@ -31,7 +29,7 @@ public class UsuarioService {
             throw new EmailJaCadastradoException();
         }
         String senhaHash = codificadorDeSenha.encode(dados.senha());
-        return usuarioRepository.save(new Usuario(dados.nome().trim(), email, senhaHash, gerarSalt()));
+        return usuarioRepository.save(new Usuario(dados.nome().trim(), email, senhaHash, criptografia.gerarSalt()));
     }
 
     public Usuario autenticar(LoginRequest dados) {
@@ -45,11 +43,5 @@ public class UsuarioService {
 
     public Usuario buscar(Long id) {
         return usuarioRepository.findById(id).orElseThrow(CredenciaisInvalidasException::new);
-    }
-
-    private byte[] gerarSalt() {
-        byte[] salt = new byte[TAMANHO_SALT];
-        aleatorio.nextBytes(salt);
-        return salt;
     }
 }
