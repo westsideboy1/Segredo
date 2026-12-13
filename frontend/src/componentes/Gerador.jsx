@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
 import Modal from './Modal.jsx';
 import ForcaSenha from './ForcaSenha.jsx';
+import Icone from './Icone.jsx';
+import { copiarSegredo } from '../util/copiar.js';
 
 const TIPOS = [
   ['MINUSCULAS', 'Minúsculas (a-z)'],
@@ -25,16 +27,12 @@ export default function Gerador({ aoFechar, aoUsar, avisar, tratarErro }) {
   const alternar = (tipo) =>
     setTipos(tipos.includes(tipo) ? tipos.filter((t) => t !== tipo) : [...tipos, tipo]);
 
-  async function copiar() {
-    await navigator.clipboard.writeText(resultado.senha);
-    avisar('Senha copiada.');
-  }
 
   return (
     <Modal titulo="Gerador de senhas" aoFechar={aoFechar}>
       <div className="senha-gerada">
         <code>{resultado?.senha ?? '—'}</code>
-        <button className="botao-icone" onClick={gerar} title="Gerar outra">↻</button>
+        <button className="botao-icone" onClick={gerar} title="Gerar outra"><Icone nome="girar" /></button>
       </div>
       <ForcaSenha avaliacao={resultado?.avaliacao} />
       <label>Tamanho: {tamanho}
@@ -48,7 +46,7 @@ export default function Gerador({ aoFechar, aoUsar, avisar, tratarErro }) {
         ))}
       </div>
       <footer className="modal-rodape">
-        <button className="botao-secundario" onClick={copiar} disabled={!resultado}>Copiar</button>
+        <button className="botao-secundario" onClick={() => copiarSegredo(resultado.senha, avisar, 'Senha')} disabled={!resultado}><Icone nome="copiar" tamanho={16} /> Copiar</button>
         {aoUsar && <button className="botao-principal" onClick={() => aoUsar(resultado.senha)} disabled={!resultado}>Usar esta senha</button>}
       </footer>
     </Modal>
