@@ -30,7 +30,7 @@ Por que um único campo `segredoCifrado` na classe mãe: todo item tem exatament
 
 ## Onde entra o polimorfismo
 `ItemCofre` declara métodos abstratos que cada filha implementa do seu jeito:
-- `validar()`: Credencial exige URL e login; CodigosRecuperacao exige o serviço; NotaSegura só o título.
+- `validar()` (final) confere o título e chama `validarCamposEspecificos()`: Credencial exige URL e login; CodigosRecuperacao exige o serviço; NotaSegura não exige nada além do título.
 - `resumo()`: texto da listagem, sem revelar o segredo. Ex.: "eduardo@github.com", "Nota segura", "8 códigos".
 
 O service chama `item.validar()` e `item.resumo()` sem saber qual é o tipo concreto. Quem decide o comportamento é o objeto.
@@ -56,14 +56,24 @@ classDiagram
         -String segredoCifrado
         -LocalDateTime criadoEm
         -LocalDateTime atualizadoEm
-        +validar()* void
+        +validar() void
+        #validarCamposEspecificos()* void
         +resumo()* String
+        +detalhes()* Map
+        +getTipo()* TipoItem
+        +segredoEhSenha() boolean
     }
     class Credencial {
         -String url
         -String login
     }
     class NotaSegura
+    class TipoItem {
+        <<enumeration>>
+        CREDENCIAL
+        NOTA
+        CODIGOS
+    }
     class CodigosRecuperacao {
         -String servico
         -int quantidadeCodigos
@@ -76,12 +86,5 @@ classDiagram
     ItemCofre <|-- CodigosRecuperacao
 ```
 
-## Classes de serviço (composição)
-- `UsuarioService`: cadastro e login.
-- `CriptografiaService`: deriva a chave (PBKDF2) e cifra/decifra (AES-GCM).
-- `CofreService`: desbloqueio e bloqueio (guarda ou apaga a chave da sessão).
-- `ItemCofreService`: CRUD dos itens; usa `CriptografiaService` e `CofreService`.
-- `CategoriaService`: CRUD das categorias.
-- `GeradorSenhaService`: geração com `SecureRandom`.
-
-Cada service recebe os outros pelo construtor (injeção de dependência). Isso é composição: um objeto usa outros em vez de herdar deles.
+## Classes de serviço
+A responsabilidade de cada service, controller e DTO está em [arquitetura.md](arquitetura.md).
