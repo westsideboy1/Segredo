@@ -8,13 +8,13 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 public record ItemDetalheResponse(Long id, TipoItem tipo, String titulo, Long categoriaId,
-                                  Map<String, Object> detalhes, String segredo,
+                                  Map<String, Object> detalhes, String segredo, AvaliacaoSenha avaliacaoSenha,
                                   LocalDateTime criadoEm, LocalDateTime atualizadoEm) {
 
-    public static ItemDetalheResponse de(ItemCofre item, String segredoDecifrado) {
+    public static ItemDetalheResponse de(ItemCofre item, String segredoDecifrado, AvaliacaoSenha avaliacaoSenha) {
         Categoria categoria = item.getCategoria();
         return new ItemDetalheResponse(item.getId(), item.getTipo(), item.getTitulo(),
                 categoria == null ? null : categoria.getId(),
-                item.detalhes(), segredoDecifrado, item.getCriadoEm(), item.getAtualizadoEm());
+                item.detalhes(), segredoDecifrado, avaliacaoSenha, item.getCriadoEm(), item.getAtualizadoEm());
     }
 }

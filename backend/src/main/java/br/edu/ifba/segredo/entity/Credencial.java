@@ -43,6 +43,11 @@ public class Credencial extends ItemCofre {
         return Map.of("url", url, "login", login);
     }
 
+    @Override
+    public boolean segredoEhSenha() {
+        return true;
+    }
+
     public void alterarAcesso(String novaUrl, String novoLogin) {
         this.url = novaUrl;
         this.login = novoLogin;

@@ -19,13 +19,16 @@ public class ItemCofreService {
     private final UsuarioRepository usuarioRepository;
     private final CategoriaService categoriaService;
     private final CofreService cofreService;
+    private final AnalisadorForcaSenhaService analisador;
 
     public ItemCofreService(ItemCofreRepository itemRepository, UsuarioRepository usuarioRepository,
-                            CategoriaService categoriaService, CofreService cofreService) {
+                            CategoriaService categoriaService, CofreService cofreService,
+                            AnalisadorForcaSenhaService analisador) {
         this.itemRepository = itemRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaService = categoriaService;
         this.cofreService = cofreService;
+        this.analisador = analisador;
     }
 
     @Transactional(readOnly = true)
@@ -38,7 +41,7 @@ public class ItemCofreService {
     @Transactional(readOnly = true)
     public ItemDetalheResponse consultar(Long id, Long usuarioId) {
         ItemCofre item = buscarDoUsuario(id, usuarioId);
-        return ItemDetalheResponse.de(item, cofreService.decifrar(item.getSegredoCifrado()));
+        return detalhar(item, cofreService.decifrar(item.getSegredoCifrado()));
     }
 
     @Transactional
@@ -46,7 +49,7 @@ public class ItemCofreService {
         ItemCofre item = dados.criarItem(usuarioRepository.getReferenceById(usuarioId),
                 categoriaService.buscarDoUsuario(dados.categoriaId(), usuarioId));
         guardarSegredo(item, dados);
-        return ItemDetalheResponse.de(itemRepository.save(item), dados.conteudoSigiloso());
+        return detalhar(itemRepository.save(item), dados.conteudoSigiloso());
     }
 
     @Transactional
@@ -56,12 +59,16 @@ public class ItemCofreService {
         item.alterarTitulo(dados.titulo());
         item.moverPara(categoriaService.buscarDoUsuario(dados.categoriaId(), usuarioId));
         guardarSegredo(item, dados);
-        return ItemDetalheResponse.de(item, dados.conteudoSigiloso());
+        return detalhar(item, dados.conteudoSigiloso());
     }
 
     @Transactional
     public void excluir(Long id, Long usuarioId) {
         itemRepository.delete(buscarDoUsuario(id, usuarioId));
+    }
+
+    private ItemDetalheResponse detalhar(ItemCofre item, String segredo) {
+        return ItemDetalheResponse.de(item, segredo, item.segredoEhSenha() ? analisador.avaliar(segredo) : null);
     }
 
     private void guardarSegredo(ItemCofre item, ItemRequest dados) {

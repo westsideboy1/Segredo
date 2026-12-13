@@ -66,6 +66,10 @@ public abstract class ItemCofre {
 
     public abstract Map<String, Object> detalhes();
 
+    public boolean segredoEhSenha() {
+        return false;
+    }
+
     protected static void exigirPreenchido(String valor, String campo) {
         if (valor == null || valor.isBlank()) {
             throw new IllegalArgumentException("O campo " + campo + " é obrigatório.");
