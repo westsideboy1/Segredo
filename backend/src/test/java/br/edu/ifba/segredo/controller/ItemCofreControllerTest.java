@@ -4,12 +4,8 @@ import br.edu.ifba.segredo.repository.ItemCofreRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -19,17 +15,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@Transactional
-class ItemCofreControllerTest {
+class ItemCofreControllerTest extends TesteDeApi {
 
     private static final String CREDENCIAL = """
             {"tipo":"CREDENCIAL","titulo":"Steam","url":"store.steampowered.com",
              "login":"eduardo","senha":"senha-ficticia-steam"}""";
-
-    @Autowired
-    private MockMvc mvc;
 
     @Autowired
     private ItemCofreRepository itemRepository;
@@ -53,7 +43,8 @@ class ItemCofreControllerTest {
 
         mvc.perform(get("/api/itens/" + id).session(sessao))
                 .andExpect(jsonPath("$.segredo").value("senha-ficticia-steam"))
-                .andExpect(jsonPath("$.detalhes.login").value("eduardo"));
+                .andExpect(jsonPath("$.detalhes.login").value("eduardo"))
+                .andExpect(jsonPath("$.avaliacaoSenha.forca").value("MEDIA"));
 
         mvc.perform(put("/api/itens/" + id).session(sessao).contentType(MediaType.APPLICATION_JSON)
                         .content(CREDENCIAL.replace("senha-ficticia-steam", "nova-senha-ficticia")))
@@ -113,13 +104,5 @@ class ItemCofreControllerTest {
                         .content("""
                                 {"tipo":"CREDENCIAL","titulo":"Steam","url":"steam.com","login":"eduardo"}"""))
                 .andExpect(status().isBadRequest());
-    }
-
-    private MockHttpSession cadastrarELogar(String email) throws Exception {
-        mvc.perform(post("/api/auth/cadastro").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"nome\":\"Teste\",\"email\":\"%s\",\"senha\":\"senha-mestra-ficticia\"}".formatted(email)));
-        return (MockHttpSession) mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"%s\",\"senha\":\"senha-mestra-ficticia\"}".formatted(email)))
-                .andReturn().getRequest().getSession();
     }
 }
