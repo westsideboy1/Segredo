@@ -5,6 +5,8 @@ import br.edu.ifba.segredo.dto.LoginRequest;
 import br.edu.ifba.segredo.entity.Usuario;
 import br.edu.ifba.segredo.exception.CredenciaisInvalidasException;
 import br.edu.ifba.segredo.exception.EmailJaCadastradoException;
+import br.edu.ifba.segredo.repository.CategoriaRepository;
+import br.edu.ifba.segredo.repository.ItemCofreRepository;
 import br.edu.ifba.segredo.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +30,8 @@ class UsuarioServiceTest {
 
     @BeforeEach
     void preparar() {
-        usuarioService = new UsuarioService(usuarioRepository, codificador, new CriptografiaService());
+        usuarioService = new UsuarioService(usuarioRepository, codificador, new CriptografiaService(),
+                mock(ItemCofreRepository.class), mock(CategoriaRepository.class));
         when(usuarioRepository.save(any(Usuario.class))).thenAnswer(chamada -> chamada.getArgument(0));
     }
 
