@@ -20,10 +20,16 @@ Trabalho da disciplina de **Programação Orientada a Objetos (IFBA)**, feito em
 - **Gerador de senhas** com tamanho e tipos de caractere configuráveis (`SecureRandom`).
 - **Aviso de senha fraca**: o sistema avalia a senha e sugere melhorias, mas nunca impede o cadastro.
 - **Bloqueio e desbloqueio do cofre**: bloqueado, nenhum segredo pode ser lido. Bloqueio automático após 15 minutos sem uso.
+- **Perfil**: editar nome e e-mail (trocar o e-mail exige a senha mestra), **trocar a senha mestra** recifrando todo o cofre com a nova chave e **excluir a conta** com todos os dados.
+- **Cuidados na interface**: o segredo revelado se esconde sozinho após 20 s, a área de transferência é limpa 30 s depois de copiar, tema claro e escuro e layout adaptado para celular.
 
-| Detalhe de um item | Gerador de senhas | Cofre bloqueado |
+| Detalhe de um item | Perfil (tema claro) |
+|---|---|
+| ![Detalhe](docs/imagens/detalhe.png) | ![Perfil](docs/imagens/perfil.png) |
+
+| Celular | Item no celular | Cofre no tema claro |
 |---|---|---|
-| ![Detalhe](docs/imagens/detalhe.png) | ![Gerador](docs/imagens/gerador.png) | ![Bloqueio](docs/imagens/bloqueio.png) |
+| ![Celular](docs/imagens/celular.png) | ![Detalhe no celular](docs/imagens/celular-detalhe.png) | ![Tema claro](docs/imagens/cofre-claro.png) |
 
 ## Tecnologias
 
@@ -68,7 +74,7 @@ cd backend
 ./mvnw test
 ```
 
-São 30 testes automatizados: unitários (serviços, criptografia, gerador e analisador de senha) e de integração da API (fluxos completos com sessão, CSRF, bloqueio e isolamento entre usuários).
+São 34 testes automatizados: unitários (serviços, criptografia, gerador e analisador de senha) e de integração da API (fluxos completos com sessão, CSRF, bloqueio, troca de senha, exclusão de conta e isolamento entre usuários).
 
 ## Arquitetura
 
@@ -96,5 +102,6 @@ Este é um projeto acadêmico, feito com cuidado mas **não equivalente a um ger
 
 - A criptografia acontece no servidor. Durante o desbloqueio, a chave fica na memória do servidor (na sessão do usuário).
 - Não há limite de tentativas de login ou desbloqueio.
-- Não existe troca de senha mestra nem recuperação de conta: esquecer a senha mestra significa perder os segredos.
+- **Não existe recuperação de conta, por decisão de projeto**: a chave do cofre vem da senha mestra, então nem o servidor consegue abrir os segredos sem ela. Esquecer a senha mestra significa perder os segredos.
+- O e-mail é validado apenas no formato (não há envio de código de confirmação).
 - Deve ser executado com HTTPS em qualquer uso fora da máquina local.

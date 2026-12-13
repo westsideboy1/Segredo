@@ -28,10 +28,10 @@
 ### Serviços
 | Classe | Responsabilidade |
 |---|---|
-| `UsuarioService` | Cadastro (hash BCrypt + salt) e conferência de senha (login e desbloqueio). |
+| `UsuarioService` | Cadastro (hash BCrypt + salt), conferência de senha (login e desbloqueio), edição do perfil e exclusão da conta. |
 | `CriptografiaService` | Só criptografia: gera salt, deriva a chave (PBKDF2) e cifra/decifra (AES-GCM). Não conhece usuário nem sessão. |
 | `SessaoDoCofre` | Guarda a chave do cofre **na sessão** do usuário (`@SessionScope`). |
-| `CofreService` | Bloqueia, desbloqueia e oferece `cifrar`/`decifrar` com a chave atual. Lança `CofreBloqueadoException` se não houver chave. |
+| `CofreService` | Bloqueia, desbloqueia, troca a senha mestra (recifrando os itens) e oferece `cifrar`/`decifrar` com a chave atual. Lança `CofreBloqueadoException` se não houver chave. |
 | `ItemCofreService` | CRUD dos itens. Sempre filtra pelo dono, valida, cifra antes de salvar e anexa o aviso de força da senha. |
 | `CategoriaService` | CRUD das categorias. Impede nome repetido e, ao excluir, deixa os itens sem categoria. |
 | `GeradorSenhaService` | Gera senhas com `SecureRandom`, garantindo um caractere de cada tipo escolhido. |
@@ -46,6 +46,7 @@
 | `CategoriaController` | `GET/POST /api/categorias`, `PUT/DELETE /api/categorias/{id}` |
 | `CofreController` | `GET /api/cofre/estado`, `POST /api/cofre/bloquear`, `POST /api/cofre/desbloquear` |
 | `SenhaController` | `GET /api/senhas/gerar`, `POST /api/senhas/avaliar` |
+| `ContaController` | `PUT /api/conta` (nome e e-mail), `PUT /api/conta/senha` (trocar senha mestra), `DELETE /api/conta` (excluir conta) |
 
 ## 3. Fluxos principais
 
@@ -57,6 +58,12 @@
 
 **Consultar um item**
 `ItemCofreService.consultar` → `findByIdAndUsuarioId` (404 se não for do usuário) → `CofreService.decifrar` (423 se o cofre estiver bloqueado) → `ItemDetalheResponse` com `detalhes()` e, se for senha, a avaliação de força.
+
+**Trocar a senha mestra**
+`ContaController.trocarSenhaMestra` → `CofreService.trocarSenhaMestra` (com `@Transactional`): confere a senha atual → deriva a chave antiga (senha atual + salt atual) → sorteia um salt novo e deriva a chave nova → para cada item, `decifrar` com a antiga e `cifrar` com a nova → `UsuarioService.redefinirSenha` grava o novo hash e o novo salt → a chave nova vai para a sessão. Se algo falhar no meio, a transação desfaz tudo.
+
+**Excluir a conta**
+`ContaController.excluir` → `UsuarioService.excluirConta` (confere a senha mestra; apaga itens, categorias e usuário numa transação) → a sessão é encerrada.
 
 **Bloquear**
 `CofreController.bloquear` → `CofreService.bloquear` → `SessaoDoCofre.esquecer()`. A partir daí, toda decifragem lança `CofreBloqueadoException`.
@@ -70,7 +77,7 @@
 | **Métodos abstratos** | `resumo()`, `detalhes()`, `getTipo()`, `validarCamposEspecificos()` | Obrigam cada filha a implementar; se faltar, não compila. |
 | **Polimorfismo (sobrescrita)** | `item.resumo()` na listagem; `dados.criarItem()` no service | O código chama o método sem saber o tipo; o Java executa a versão do objeto real. Não há `switch` de tipo. |
 | **Sobrescrita de método concreto** | `segredoEhSenha()`: `false` na mãe, `true` em `Credencial` | Só a credencial muda o comportamento padrão. |
-| **Sobrecarga** | `CofreService.desbloquear(Usuario, String)` e `desbloquear(Long, String)` | Mesmo nome, parâmetros diferentes. |
+| **Sobrecarga** | `CofreService.desbloquear(Usuario, String)` e `desbloquear(Long, String)`; os dois construtores de `CredenciaisInvalidasException` | Mesmo nome, parâmetros diferentes. |
 | **Template Method** | `ItemCofre.validar()` é `final` e chama `validarCamposEspecificos()` | A regra comum (título) nunca é pulada; cada filha completa a sua parte. |
 | **Encapsulamento** | Atributos `private`, sem setters; métodos com intenção (`alterarAcesso`, `moverPara`, `renomear`) | Ninguém altera o estado de qualquer jeito. `getSaltCofre()` devolve uma cópia do array. |
 | **Interface selada** | `ItemRequest` permite só três records | O compilador conhece todos os tipos de entrada possíveis. |
@@ -95,6 +102,8 @@
 | Segredos do cofre | AES-256-GCM com IV aleatório por cifragem; GCM detecta adulteração. |
 | Chave | Derivada da senha mestra com PBKDF2 (600 mil iterações). Nunca é gravada; vive só na sessão. |
 | Bloqueio | Apagar a chave torna os segredos ilegíveis. Expira com a sessão (15 min). |
+| Troca de senha | Recifra todo o cofre com chave e salt novos, numa transação só. |
+| Interface | Segredo revelado some em 20 s; área de transferência limpa em 30 s; navegador orientado a não autopreencher senhas. |
 | Acesso | Toda consulta filtra pelo dono; item de outro usuário responde 404, sem revelar que existe. |
 | Login | Mesma mensagem para e-mail inexistente e senha errada; sessão nova a cada login (contra *session fixation*). |
 | CSRF | Token em cookie reenviado em cabeçalho + cookie de sessão `SameSite=Strict`. |
@@ -112,6 +121,8 @@
 | Chave derivada da senha | Chave fixa em variável de ambiente | Uma chave fixa abriria o cofre de todos; a derivada é única por usuário e nunca é guardada. |
 | 404 em vez de 403 | 403 | Não revela a existência de itens de outros usuários. |
 | Senha fraca só gera aviso | Recusar | O usuário guarda senhas que já existem em outros serviços. |
+| Sem recuperação de conta | Código de recuperação por e-mail | Sem a senha mestra a chave não pode ser recriada. Se o servidor pudesse recuperar o cofre, um invasor do servidor também poderia. |
+| E-mail validado só no formato | Enviar código de confirmação | Exigiria um servidor de e-mail externo; o e-mail aqui serve apenas como identificador de login. |
 
 ## 8. Testes
 
@@ -126,3 +137,4 @@
 | `ItemCofreControllerTest` | CRUD completo; banco sem texto puro; isolamento entre usuários; tipo não pode mudar. |
 | `CategoriaControllerTest` | Excluir categoria preserva itens; nome repetido; categoria de outro usuário. |
 | `CofreControllerTest` | Bloqueado responde 423; senha errada não desbloqueia; senha certa desbloqueia. |
+| `ContaControllerTest` | Troca de senha recifra os itens e só a nova senha entra; trocar e-mail exige senha; e-mail sem domínio é recusado; excluir conta apaga tudo e encerra a sessão. |
