@@ -27,7 +27,7 @@ export default function TelaAcesso({ aoEntrar }) {
 
   return (
     <main className="tela-central">
-      <form className="cartao-acesso" onSubmit={enviar}>
+      <form className="cartao-acesso" onSubmit={enviar} autoComplete="off">
         <div className="marca grande">🔐 Segredo</div>
         <p className="subtitulo">Seu cofre pessoal de senhas, notas e códigos.</p>
         <div className="abas">
@@ -37,8 +37,8 @@ export default function TelaAcesso({ aoEntrar }) {
         {modo === 'cadastro' && (
           <label>Nome<input value={dados.nome} onChange={alterar('nome')} required /></label>
         )}
-        <label>E-mail<input type="email" value={dados.email} onChange={alterar('email')} required /></label>
-        <label>Senha mestra<input type="password" value={dados.senha} onChange={alterar('senha')} required minLength={modo === 'cadastro' ? 8 : undefined} /></label>
+        <label>E-mail<input type="email" value={dados.email} onChange={alterar('email')} required autoComplete="off" /></label>
+        <label>Senha mestra<input type="password" autoComplete="new-password" value={dados.senha} onChange={alterar('senha')} required minLength={modo === 'cadastro' ? 8 : undefined} /></label>
         {modo === 'cadastro' && (
           <p className="dica">A senha mestra também é a chave do seu cofre. Se você esquecê-la, ninguém consegue recuperar seus segredos.</p>
         )}

@@ -86,7 +86,7 @@ export default function ItemFormulario({ item, categorias, aoFechar, aoSalvar, a
             <label>Login<input value={form.login} onChange={alterar('login')} required /></label>
             <label>Senha
               <div className="campo-com-botoes">
-                <input type={mostrarSenha ? 'text' : 'password'} value={form.senha} onChange={alterar('senha')} required />
+                <input type={mostrarSenha ? 'text' : 'password'} autoComplete="new-password" value={form.senha} onChange={alterar('senha')} required />
                 <button type="button" className="botao-icone" onClick={() => setMostrarSenha(!mostrarSenha)} title="Mostrar ou esconder">{mostrarSenha ? '🙈' : '👁'}</button>
                 <button type="button" className="botao-secundario" onClick={() => setAbrirGerador(true)}>Gerar</button>
               </div>
