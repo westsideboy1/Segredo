@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import Modal from './Modal.jsx';
 import ForcaSenha from './ForcaSenha.jsx';
 import Gerador from './Gerador.jsx';
+import Icone from './Icone.jsx';
 import { TIPOS_ITEM } from './tipos.js';
 
 function estadoInicial(item) {
@@ -68,7 +69,7 @@ export default function ItemFormulario({ item, categorias, aoFechar, aoSalvar, a
           {Object.entries(TIPOS_ITEM).map(([tipo, { nome, icone }]) => (
             <button key={tipo} type="button" disabled={!!item && item.tipo !== tipo}
                     className={form.tipo === tipo ? 'ativa' : ''} onClick={() => setForm({ ...form, tipo })}>
-              {icone} {nome}
+              <Icone nome={icone} tamanho={16} /> <span>{nome}</span>
             </button>
           ))}
         </div>
@@ -87,8 +88,8 @@ export default function ItemFormulario({ item, categorias, aoFechar, aoSalvar, a
             <label>Senha
               <div className="campo-com-botoes">
                 <input type={mostrarSenha ? 'text' : 'password'} autoComplete="new-password" value={form.senha} onChange={alterar('senha')} required />
-                <button type="button" className="botao-icone" onClick={() => setMostrarSenha(!mostrarSenha)} title="Mostrar ou esconder">{mostrarSenha ? '🙈' : '👁'}</button>
-                <button type="button" className="botao-secundario" onClick={() => setAbrirGerador(true)}>Gerar</button>
+                <button type="button" className="botao-icone" onClick={() => setMostrarSenha(!mostrarSenha)} title="Mostrar ou esconder"><Icone nome={mostrarSenha ? 'olhoFechado' : 'olho'} /></button>
+                <button type="button" className="botao-secundario" onClick={() => setAbrirGerador(true)}><Icone nome="raio" tamanho={16} /> Gerar</button>
               </div>
             </label>
             <ForcaSenha avaliacao={avaliacao} />

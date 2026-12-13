@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import Icone from './Icone.jsx';
+import Avatar from './Avatar.jsx';
 
 export default function TelaBloqueio({ usuario, aoDesbloquear, aoSair }) {
   const [senha, setSenha] = useState('');
@@ -20,9 +22,10 @@ export default function TelaBloqueio({ usuario, aoDesbloquear, aoSair }) {
   return (
     <main className="tela-central">
       <form className="cartao-acesso" onSubmit={desbloquear} autoComplete="off">
-        <div className="cadeado">🔒</div>
+        <div className="selo-bloqueio"><Icone nome="cadeado" tamanho={34} /></div>
         <h1>Cofre bloqueado</h1>
-        <p className="subtitulo">Olá, {usuario.nome}. Digite sua senha mestra para desbloquear.</p>
+        <div className="quem"><Avatar nome={usuario.nome} tamanho={28} /> {usuario.nome}</div>
+        <p className="subtitulo">Seus segredos estão ilegíveis até você digitar a senha mestra.</p>
         <label>Senha mestra<input type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} autoFocus required /></label>
         {erro && <p className="erro">{erro}</p>}
         <button className="botao-principal">Desbloquear</button>
