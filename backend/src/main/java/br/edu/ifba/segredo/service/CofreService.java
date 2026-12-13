@@ -11,14 +11,28 @@ public class CofreService {
 
     private final CriptografiaService criptografia;
     private final SessaoDoCofre sessao;
+    private final UsuarioService usuarioService;
 
-    public CofreService(CriptografiaService criptografia, SessaoDoCofre sessao) {
+    public CofreService(CriptografiaService criptografia, SessaoDoCofre sessao, UsuarioService usuarioService) {
         this.criptografia = criptografia;
         this.sessao = sessao;
+        this.usuarioService = usuarioService;
     }
 
     public void desbloquear(Usuario usuario, String senhaMestra) {
         sessao.guardar(criptografia.derivarChave(senhaMestra, usuario.getSaltCofre()));
+    }
+
+    public void desbloquear(Long usuarioId, String senhaMestra) {
+        desbloquear(usuarioService.conferirSenhaMestra(usuarioId, senhaMestra), senhaMestra);
+    }
+
+    public void bloquear() {
+        sessao.esquecer();
+    }
+
+    public boolean estaBloqueado() {
+        return sessao.chave().isEmpty();
     }
 
     public String cifrar(String textoAberto) {

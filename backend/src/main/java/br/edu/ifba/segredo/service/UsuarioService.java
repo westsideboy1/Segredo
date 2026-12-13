@@ -41,6 +41,14 @@ public class UsuarioService {
         return usuario;
     }
 
+    public Usuario conferirSenhaMestra(Long usuarioId, String senha) {
+        Usuario usuario = buscar(usuarioId);
+        if (!codificadorDeSenha.matches(senha, usuario.getSenhaHash())) {
+            throw new CredenciaisInvalidasException("Senha mestra incorreta.");
+        }
+        return usuario;
+    }
+
     public Usuario buscar(Long id) {
         return usuarioRepository.findById(id).orElseThrow(CredenciaisInvalidasException::new);
     }
