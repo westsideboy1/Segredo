@@ -2,6 +2,7 @@ package br.edu.ifba.segredo.service;
 
 import br.edu.ifba.segredo.dto.CadastroRequest;
 import br.edu.ifba.segredo.dto.LoginRequest;
+import br.edu.ifba.segredo.dto.PerfilRequest;
 import br.edu.ifba.segredo.entity.Usuario;
 import br.edu.ifba.segredo.exception.CredenciaisInvalidasException;
 import br.edu.ifba.segredo.exception.EmailJaCadastradoException;
@@ -32,10 +33,7 @@ public class UsuarioService {
     }
 
     public Usuario cadastrar(CadastroRequest dados) {
-        String email = dados.email().trim().toLowerCase();
-        if (usuarioRepository.existsByEmail(email)) {
-            throw new EmailJaCadastradoException();
-        }
+        String email = emailDisponivel(dados.email());
         String senhaHash = codificadorDeSenha.encode(dados.senha());
         return usuarioRepository.save(new Usuario(dados.nome().trim(), email, senhaHash, criptografia.gerarSalt()));
     }
@@ -67,5 +65,32 @@ public class UsuarioService {
         itemRepository.excluirTodosDoUsuario(usuarioId);
         categoriaRepository.excluirTodasDoUsuario(usuarioId);
         usuarioRepository.deleteById(usuarioId);
+    }
+
+    @Transactional
+    public Usuario atualizarPerfil(Long usuarioId, PerfilRequest dados) {
+        Usuario usuario = buscar(usuarioId);
+        String email = dados.email().trim().toLowerCase();
+        if (!email.equals(usuario.getEmail())) {
+            if (dados.senhaAtual() == null) {
+                throw new CredenciaisInvalidasException("Confirme a senha mestra para trocar o e-mail.");
+            }
+            conferirSenhaMestra(usuarioId, dados.senhaAtual());
+            emailDisponivel(email);
+        }
+        usuario.atualizarPerfil(dados.nome().trim(), email);
+        return usuario;
+    }
+
+    public void redefinirSenha(Usuario usuario, String novaSenha, byte[] novoSalt) {
+        usuario.redefinirSenha(codificadorDeSenha.encode(novaSenha), novoSalt);
+    }
+
+    private String emailDisponivel(String email) {
+        String emailNormalizado = email.trim().toLowerCase();
+        if (usuarioRepository.existsByEmail(emailNormalizado)) {
+            throw new EmailJaCadastradoException();
+        }
+        return emailNormalizado;
     }
 }

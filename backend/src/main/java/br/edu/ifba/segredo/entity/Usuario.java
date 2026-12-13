@@ -35,6 +35,16 @@ public class Usuario {
         this.saltCofre = saltCofre;
     }
 
+    public void atualizarPerfil(String novoNome, String novoEmail) {
+        this.nome = novoNome;
+        this.email = novoEmail;
+    }
+
+    public void redefinirSenha(String novaSenhaHash, byte[] novoSaltCofre) {
+        this.senhaHash = novaSenhaHash;
+        this.saltCofre = novoSaltCofre.clone();
+    }
+
     public Long getId() {
         return id;
     }
