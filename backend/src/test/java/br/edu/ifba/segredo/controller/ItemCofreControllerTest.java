@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,7 +29,7 @@ class ItemCofreControllerTest extends TesteDeApi {
     void criaListaConsultaEditaEExcluiUmaCredencial() throws Exception {
         MockHttpSession sessao = cadastrarELogar("ana@teste.com");
 
-        String resposta = mvc.perform(post("/api/itens").session(sessao)
+        String resposta = mvc.perform(post("/api/itens").with(csrf()).session(sessao)
                         .contentType(MediaType.APPLICATION_JSON).content(CREDENCIAL))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
@@ -46,13 +47,13 @@ class ItemCofreControllerTest extends TesteDeApi {
                 .andExpect(jsonPath("$.detalhes.login").value("eduardo"))
                 .andExpect(jsonPath("$.avaliacaoSenha.forca").value("MEDIA"));
 
-        mvc.perform(put("/api/itens/" + id).session(sessao).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/itens/" + id).with(csrf()).session(sessao).contentType(MediaType.APPLICATION_JSON)
                         .content(CREDENCIAL.replace("senha-ficticia-steam", "nova-senha-ficticia")))
                 .andExpect(status().isOk());
         mvc.perform(get("/api/itens/" + id).session(sessao))
                 .andExpect(jsonPath("$.segredo").value("nova-senha-ficticia"));
 
-        mvc.perform(delete("/api/itens/" + id).session(sessao)).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/itens/" + id).with(csrf()).session(sessao)).andExpect(status().isNoContent());
         mvc.perform(get("/api/itens/" + id).session(sessao)).andExpect(status().isNotFound());
     }
 
@@ -60,7 +61,7 @@ class ItemCofreControllerTest extends TesteDeApi {
     void criaCodigosDeRecuperacaoComResumoProprio() throws Exception {
         MockHttpSession sessao = cadastrarELogar("ana@teste.com");
 
-        mvc.perform(post("/api/itens").session(sessao).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/itens").with(csrf()).session(sessao).contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"tipo":"CODIGOS","titulo":"Backup Google","servico":"Google",
                                  "codigos":["1111-2222","3333-4444","5555-6666"]}"""))
@@ -73,25 +74,25 @@ class ItemCofreControllerTest extends TesteDeApi {
 
     @Test
     void outroUsuarioNaoEnxergaOItem() throws Exception {
-        String resposta = mvc.perform(post("/api/itens").session(cadastrarELogar("ana@teste.com"))
+        String resposta = mvc.perform(post("/api/itens").with(csrf()).session(cadastrarELogar("ana@teste.com"))
                         .contentType(MediaType.APPLICATION_JSON).content(CREDENCIAL))
                 .andReturn().getResponse().getContentAsString();
         Integer id = JsonPath.read(resposta, "$.id");
 
         MockHttpSession sessaoDoBruno = cadastrarELogar("bruno@teste.com");
         mvc.perform(get("/api/itens/" + id).session(sessaoDoBruno)).andExpect(status().isNotFound());
-        mvc.perform(delete("/api/itens/" + id).session(sessaoDoBruno)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/itens/" + id).with(csrf()).session(sessaoDoBruno)).andExpect(status().isNotFound());
     }
 
     @Test
     void naoPermiteTrocarOTipoDoItem() throws Exception {
         MockHttpSession sessao = cadastrarELogar("ana@teste.com");
-        String resposta = mvc.perform(post("/api/itens").session(sessao)
+        String resposta = mvc.perform(post("/api/itens").with(csrf()).session(sessao)
                         .contentType(MediaType.APPLICATION_JSON).content(CREDENCIAL))
                 .andReturn().getResponse().getContentAsString();
         Integer id = JsonPath.read(resposta, "$.id");
 
-        mvc.perform(put("/api/itens/" + id).session(sessao).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/itens/" + id).with(csrf()).session(sessao).contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"tipo":"NOTA","titulo":"Virou nota","texto":"texto"}"""))
                 .andExpect(status().isBadRequest());
@@ -99,7 +100,7 @@ class ItemCofreControllerTest extends TesteDeApi {
 
     @Test
     void credencialSemSenhaEhRecusada() throws Exception {
-        mvc.perform(post("/api/itens").session(cadastrarELogar("ana@teste.com"))
+        mvc.perform(post("/api/itens").with(csrf()).session(cadastrarELogar("ana@teste.com"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"tipo":"CREDENCIAL","titulo":"Steam","url":"steam.com","login":"eduardo"}"""))

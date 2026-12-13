@@ -19,7 +19,7 @@ public class SegurancaConfig {
     @Bean
     public SecurityFilterChain filtrosDeSeguranca(HttpSecurity http) throws Exception {
         return http
-                .csrf(AbstractHttpConfigurer::disable)
+                .csrf(csrf -> csrf.spa())
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(regras -> regras
